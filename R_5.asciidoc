@@ -1,0 +1,91 @@
+#프로젝트2 지역별 미세먼지 농도 비교하기
+#박스그림과 T검정
+library(readxl)
+library(dplyr)
+
+# dustdata.xlsx 파일을 불러온 후 dustdata_anal에 할당
+dustdata <- read_excel("C:/Rstudy/data/dustdata.xlsx")
+
+dustdata_anal <- dustdata %>% filter(area %in% c("성북구", "중구")) 
+
+View(dustdata_anal)
+
+t.test(data = dustdata_anal, finedust ~ area, var.equal = T)
+
+#Project03 트위터 키워드 크롤링으로 워드클라우드 그리기
+#https://apps.twitter.com/ 트위터 앱키 생성
+install.packages("twitteR") #트위터 패키지
+
+library(twitteR)
+
+consumerKey = "piv3fdTqrXvN9cmkuSdr24Eli"  
+consumerSecret = "76SPWoYVv73f3Aj88dbxxZksECQS0T6ItH9BF9ASlIzjR8DI3F"
+accessToken = "2697163897-DT0RiBtQFM62BPzUw2IulvOz40CuDamqqSbNuF4"
+accessTokenSecret = "Eguzi8s9WJcVQMQob8I5si5lWHQj1OXqJ4UMJ6ukHNava"
+
+#키 값으로 OAuth 인증
+Sys.setenv(http_proxy="http://12.26.226.2:8080")
+Sys.setenv(https_proxy="http://12.26.226.2:8080")
+
+setup_twitter_oauth(consumerKey, consumerSecret, accessToken, accessTokenSecret)
+
+keyword <-enc2utf8("박보검")
+bigdata <- searchTwitter(keyword, n=100, lang='ko')
+
+data_df<-twListToDF(bigdata)
+head(data_df)
+
+data_txt<-data_df$text
+head(data_txt)
+
+library(KoNLP)
+useNIADic()
+noun <- sapply(data_txt, extractNoun, USE.NAMES = F)
+noun <- unlist(noun)
+head(noun)
+
+noun <- gsub("[A-Za-z0-9]","",noun)
+noun <- gsub("\n", "", noun) #뉴라인 제거
+noun <- gsub("\r", "", noun) #줄바꿈 제거
+noun <- gsub("RT", "", noun) #RT 제거
+noun <- gsub("http", "", noun) #http 제거
+
+noun <- gsub("[~!@#$%^&*()-_|+=?:]", "", noun)  #특수문자 제거
+noun <- gsub("[ㄱ-ㅎ]", "", noun) #ㄱ부터ㅎ까지 자음 제거
+noun <- gsub("(ㅜ|ㅠ)+", "", noun) # 한개이상의 ㅜㅠ 제거
+
+word_table<-table(noun)
+library(wordcloud2)
+wordcloud2(word_table, size=5)
+
+# 프로젝트 5 아파트 실거래가 표시하기
+?aggregate
+?duplicated
+?paste
+
+# 부록
+# 두 범주형 변수의 관계
+# 독립성 검정 - 카이제곱 검정 
+?xtabs
+
+x <- matrix(c(10,15,10,65), nrow=2)
+x
+chisq.test(x)
+?chisq.test
+library(readxl)
+exdata1<-read_excel("./data/sample1.xlsx")
+?xtabs
+sex_area_cross<-xtabs(~SEX+AREA, data=exdata1)
+chisq.test(sex_area_cross)
+
+# 상관관계분석 상관계수 검정
+?cor
+# 이용금액과 이용회수가 선형관계 검정
+cor.test(exdata1$AMT17, exdata1$Y17_CNT)
+plot(exdata1$AMT17, exdata1$Y17_CNT)
+
+# 두 집단의 평균이 차이가 있는지 검정한다.
+# T검정
+# 귀무가설 : 두집단의 차이가 0이다. 차이가 없다.
+# 성별이 따라 이용금액의 차이가 있는지 검정
+t.test(data=exdata1, AMT16 ~ SEX , var.equal=T)
