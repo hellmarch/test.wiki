@@ -1,0 +1,177 @@
+library(readxl)
+
+exdata1<-read_excel("./data/sample1.xlsx")
+?boxplot
+boxplot(exdata1$Y17_CNT,exdata1$Y16_CNT, 
+        main="상자그림", 
+        names =c("17년도","16년도"),
+        col = c('green','yellow'))
+
+boxplot(Y17_CNT ~SEX, data=exdata1)
+
+y1 <-c(1,2,3,4,5,6,7,8,9,10,20,25)
+x<-boxplot(y1)
+x
+# 패키지의 사용
+# reshape2 패키지의 설치와 사용
+
+install.packages("reshape2")
+library(reshape2)
+?melt
+
+# melt
+?airquality
+head(airquality)
+tail(airquality)
+names(airquality)<-tolower(names(airquality))
+
+head(melt(airquality))
+
+melt(airquality, id.vars = c("month","day"), 
+     measure.vars = "ozone", na.rm = T)
+
+aq_melt<-melt(airquality, 
+              id.vars = c("month","day"),
+              na.rm = T)
+head(aq_melt)
+
+dcast(aq_melt, month+day ~ variable)
+
+acast(aq_melt, day~month~variable)
+
+acast(aq_melt, month~variable, mean)
+acast(aq_melt, month~variable, sum)
+
+# 한글 처리
+install.packages("KoNLP")
+library(KoNLP)
+# rJava에러가 나면 JAVA_HOME 자바설치 위치를
+# 명시적으로 지정해 준다.
+#Sys.setenv(JAVA_HOME='c:/program files /,......')
+
+install.packages("wordcloud2")
+library(wordcloud2)
+useSystemDic()
+useNIADic()
+
+#애국가 가사 분석하기
+word_data<-readLines("./data/애국가(가사).txt")
+#명사 단어 추출
+extractNoun("나는 점심으로 떡국을 먹었습니다.")
+ 
+word_data2<-sapply(word_data, extractNoun, USE.NAMES = F)
+
+undata<-unlist(word_data2)
+
+#단어의 빈도를 조사
+word_table<-table(undata)
+
+# R에서 함수를 만들기
+
+my_func <- function(a, b) { a + b }
+my_func(10,20)
+
+sort(word_table, decreasing = T)
+
+# gsub 
+# 워드클라우드 그리기
+library(wordcloud2)
+?wordcloud2
+wordcloud2(word_table)
+?demoFreq
+head(demoFreq)
+wordcloud2(word_table, figPath = "./data/peace.png")
+
+
+# 
+t <- readLines("./data/harrypoter.txt")
+head(t)
+w<- sapply(t, extractNoun, USE.NAMES = F)
+head(w)
+u<- unlist(w)
+head(w)
+wt <- table(u)
+u2<- Filter(function(x) {nchar(x)>=2}, u)
+wt2<-table(u2)
+head(sort(wt2, decreasing = T))
+wordcloud2(wt2, minSize = 5)
+
+
+# dplyr
+?mtcars
+str(mtcars)
+
+install.packages("dplyr")
+library(dplyr)
+
+# 조건에 맞는 행을 추출
+filter(mtcars, cyl==4)
+
+mtcars %>% filter(cyl>=6 & mpg>20)
+
+# 정렬 arrange
+head(arrange(mtcars, mpg, desc(wt)),3)
+arrange(mtcars, mpg, desc(wt))
+
+#select 함수 변수 선택
+select(mtcars, am, gear)
+
+#mutate 열 추가
+exdata1$TOTAL <- exdata1$Y16_CNT + exdata1$Y17_CNT
+
+ls(mtcars)
+mutate(mtcars, years = "1974")
+mtcars
+
+rank(c(1,23,4,1,5))
+?rank
+
+head(mutate(mtcars, mpg_rank=rank(mpg)),3)
+
+#distinct 중복값의 제거, 구분값
+distinct(mtcars, cyl)
+mtcars$cyl
+distinct(mtcars, gear)
+
+distinct(mtcars, cyl,gear)
+
+#집계
+summarise(mtcars, cyl_mean=mean(cyl), min(cyl), max(cyl))
+
+# group_by 그룹별로 summarise 같이 사용함
+group_by(mtcars, cyl) %>% 
+  summarise(n())
+
+gr_cyl <-group_by(mtcars, cyl)
+summarise(gr_cyl, n_distinct(gear))
+
+# 무작위 표본 추출
+sample_n(mtcars, 10)
+sample_frac(mtcars, 0.2)
+
+# %>% 파이프연산자
+group_by(mtcars, cyl) %>% 
+  summarise(n())
+
+mutate(mtcars, mpg_rank=rank(mpg)) %>%
+  arrange(mpg_rank)
+
+# 예제 : 실린더별로 그룹나누고 각 그룹별로
+# mpg(연비)평균을 구한다.
+# 그래프로 표시한다.
+mtcars %>% group_by(cyl) %>%
+  summarise(mean(mpg)) %>%
+  plot(type='b')
+
+# 데이터 시각화
+# ggplot2 패키지 설치
+install.packages("ggplot2")
+library(ggplot2)
+
+ggplot(airquality, aes(x=day, y=temp)) +
+  geom_point()
+
+
+
+
+
