@@ -1,0 +1,170 @@
+# 텍스트 파일을 읽자
+?read.table
+ex_data<-read.table("data_ex.txt", encoding = "UTF-8")
+
+
+read.table("data_ex.txt", encoding = "UTF-8", skip=2)
+
+#csv 파일을 읽자!
+read.table("data_ex1.txt", header = T, 
+           sep=",")
+
+varname <-c('id','sex','age','area')
+ex2<-read.csv("data_ex2.txt",
+              col.names = varname,encoding="UTF-8")
+save(ex2, file = "data_ex.rda")
+load("data_ex.rda")
+
+
+# 산술연산자.
+
+1 + 2
+1 * 2
+1 - 2
+1 / 2
+
+15 %/% 3 # 몫
+15 %% 3 # 나머지
+
+5^2
+5**2
+
+# 비교연산자
+5 == 5
+5 == 3
+5 != 5
+5 != 3
+
+# 논리조건 연산자
+x <- 1:3
+y <- 3:1
+x
+y
+(x > 0) & (y > 1)
+(x > 0) | (y > 1)
+
+# read_excel 엑셀파일 읽기
+library(readxl)
+exdata1<-read_excel("./data/Sample1.xlsx")
+
+# 데이터의 구조확인
+str(exdata1)
+
+# 데이터의 dimension확인
+dim(exdata1)
+
+# ls 
+ls()
+ls(exdata1)
+
+# 데이터프레임 변수(컬럼)이름변경
+# dplyr 패키지 설치 필요
+install.packages("dplyr")
+library(dplyr)
+
+#rename함수로 데이터프레임 컬럼이름변경
+exdata1
+
+rename(exdata1, Y17_AMT=AMT17, Y16_AMT=AMT16)
+exdata1<-rename(exdata1, 
+                Y17_AMT=AMT17, Y16_AMT=AMT16)
+
+# 파생변수 생성하기
+exdata1$AMT <- exdata1$Y16_AMT + exdata1$Y17_AMT
+exdata1$CNT <- exdata1$Y16_CNT + exdata1$Y17_CNT
+exdata1$AVG_AMT <- exdata1$AMT / exdata1$CNT
+
+# dplyr패키지의 select - 변수선택
+exdata1 %>% select(ID)
+exdata1 %>% select(ID,AREA,Y17_CNT)
+exdata1 %>% select(-AREA)
+
+# 조건 filter 조건을 만족하는 row를 추출
+exdata1 %>% filter(AREA=="서울")
+exdata1 %>% filter(AREA=="서울" & Y17_CNT >= 10)
+
+# 데이터 정렬 arrange함수
+exdata1 %>% arrange(AGE)
+exdata1 %>% arrange(desc(Y17_AMT))
+
+exdata1 %>% arrange(AGE, desc(Y17_AMT))
+
+# summarise함수로 기술통계량을 확인
+exdata1 %>% summarise(TOT_Y17_AMT = sum(Y17_AMT))
+
+exdata1 %>% group_by(AREA) %>% 
+  summarise(SUM_Y17_AMT = sum(Y17_AMT))
+
+# 세로결합 bind_rows()함수
+m_hist <- read_excel("./data/sample2_m_history.xlsx")
+f_hist <- read_excel("./data/sample3_f_history.xlsx")
+
+bind_rows(m_hist, f_hist)
+
+# join
+jeju_y17_hist <- read_excel("./data/sample4_y17_history.xlsx")
+
+jeju_y16_hist <- read_excel("./data/sample5_y16_history.xlsx")
+
+left_join(jeju_y17_hist, jeju_y16_hist, by="ID")
+inner_join(jeju_y17_hist, jeju_y16_hist, by="ID")
+full_join(jeju_y17_hist, jeju_y16_hist, by = "ID")
+
+# 결측치
+x1<-c(1,2,NA,4,5)
+
+NA +100
+sum(x1)
+sum(x1, na.rm = T)
+mean(x1, na.rm = T)
+
+# 결측치 확인
+is.na(x1)
+table(is.na(x1))
+
+# 결측치 대체 - imputation
+x1
+
+# 기초통계분석함수
+x<-c(1,2,3,4,5)
+mean(x)
+median(x)
+min(x)
+max(x)
+range(x)
+quantile(x)
+var(x)
+sd(x)
+summary(x)
+# psych 패키지
+install.packages("psych")
+library(psych)
+describe(x)
+
+# 빈도분석
+install.packages("descr")
+library(descr)
+
+?freq
+freq(exdata1$AREA, plot=T)
+# 데이터 시각화
+# 줄기 잎 그림
+?stem
+stem(exdata1$AGE)
+
+# 히스토그램
+hist(exdata1$AGE, main='나이 히스토그램',
+    xlim=c(0,60), ylim=c(0,5),
+    xlab="나이", ylab="인원수 ")
+
+# 막대그래프
+# 범주형 데이터 빈도를 시각화
+# 빈도표가 필요
+library(descr)
+freq(exdata1$SEX, plot=T, main='성별')
+
+# 빈도표 table
+dist_sex<-table(exdata1$SEX)
+barplot(dist_sex, main="BARPLOT", 
+        xlab="성별", names=c("여자","남자"),
+        col = c("yellow","green"))
